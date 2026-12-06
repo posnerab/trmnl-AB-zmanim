@@ -1,70 +1,94 @@
-<div class="layout layout--col layout--top gap--xsmall px--4 pt--2 pb--1">
-  {% if error %}
-    <span class="title title--large">Zmanim update needed</span>
-    <span class="description">{{ error | escape }}</span>
-  {% else %}
-  <div class="flex flex--row flex--between w--full border--bottom">
-    <div class="flex flex--col flex--left gap--xsmall">
-      <span class="label label--large label--inverted">{{ period | upcase | escape }}</span>
-      <span class="label label--large">{{ date | escape }}</span>
+<style>
+  .zm-screen { width:100%; height:100%; min-height:0; padding:4px 14px 8px; box-sizing:border-box; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; align-content:stretch; color:#000; }
+  .zm-head,.zm-date,.zm-line,.zm-reading,.zm-count,.zm-metric { display:flex; align-items:center; }
+  .zm-head,.zm-line { justify-content:space-between; gap:8px; }
+  .zm-head { padding-bottom:8px; border-bottom:2px solid; }
+  .zm-date { gap:10px; }
+  .zm-kicker { font:700 14px/1.15 sans-serif; letter-spacing:1px; text-transform:uppercase; }
+  .zm-period { background:#000; color:#fff; padding:4px 7px; }
+  .zm-hero { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:center; }
+  .zm-next { font:700 58px/1 sans-serif; letter-spacing:-2px; }
+  .zm-next small { font-size:21px; letter-spacing:0; }
+  .zm-name,.zm-parasha { font-size:28px; font-weight:bold; line-height:1.08; }
+  .zm-ahead { padding-left:16px; border-left:1px solid; }
+  .zm-line { font-size:18px; line-height:1.18; }
+  .zm-line strong { white-space:nowrap; }
+  .zm-week { display:flex; align-items:center; justify-content:space-between; gap:14px; border-top:2px solid; padding:9px 0; }
+  .zm-reading { flex-wrap:wrap; gap:2px 10px; margin:3px 0; }
+  .zm-detail { font-size:16px; line-height:1.13; }
+  .zm-count { flex:none; flex-direction:column; justify-content:center; padding-left:14px; border-left:1px solid; }
+  .zm-flames { display:flex; gap:2px; margin:3px 0; }
+  .zm-bottom { display:grid; grid-template-columns:1.24fr .8fr 1.16fr 1fr; align-items:center; border-top:2px solid; padding-top:10px; min-height:77px; }
+  .zm-tile { min-width:0; padding:0 10px; }
+  .zm-tile:first-child { padding-left:0; }
+  .zm-tile:last-child { padding-right:0; }
+  .zm-tile + .zm-tile { border-left:1px solid; }
+  .zm-metric { gap:6px; }
+  .zm-metric svg { flex:none; }
+  .zm-big { font:bold 29px/1.1 sans-serif; }
+  .zm-label { font-size:18px; font-weight:bold; line-height:1.08; }
+  .zm-moon svg { width:43px; height:43px; }
+</style>
+{% if error %}
+<div class="layout layout--col"><span class="title">Zmanim update needed</span><span class="description">{{ error | escape }}</span></div>
+{% else %}
+<div class="layout" style="display:block">
+  <div class="zm-screen">
+    <div class="zm-head">
+      <div><span class="zm-kicker zm-period">{{ period | escape }}</span><div class="zm-label" style="margin-top:7px">{{ date | escape }}</div></div>
+      <div style="text-align:right"><div class="zm-label" dir="rtl">{{ hdate_hebrew | escape }}</div><div class="zm-detail">{{ display_hdate | escape }}</div></div>
     </div>
-    <div class="flex flex--col flex--right gap--xsmall">
-      <span class="title title--large" dir="rtl">{{ hdate_hebrew | escape }}</span>
-      <span class="label label--large">{{ display_hdate | escape }}</span>
-    </div>
-  </div>
-  <div class="divider w--full"></div>
-  <div class="grid grid--cols-12 w--full h--[148px]">
-    <div class="col--span-7 flex flex--col flex--left flex--center-y gap--xsmall">
-      <div class="flex flex--row gap--small">{{ next_icon }}<span class="label label--large">NEXT ZMAN{% if next_day %} · TOMORROW{% endif %}</span></div>
-      <div class="flex flex--row flex--bottom gap--small w--full">
-        <span class="value value--xlarge value--tnums" data-fit-value="true">{{ next_zman[1] | remove: ' AM' | remove: ' PM' | default: '—' }}</span>
-        <span class="label label--large pb--2">{{ next_zman[1] | split: ' ' | last }}</span>
+    <div class="zm-hero">
+      <div>
+        <div class="zm-date"><span>{{ next_icon }}</span><span class="zm-kicker">Next zman{% if next_day %} · Tomorrow{% endif %}</span></div>
+        <div class="zm-next">{{ next_zman[1] | remove: ' AM' | remove: ' PM' | default: '—' }} <small>{{ next_zman[1] | split: ' ' | last }}</small></div>
+        <div class="zm-name">{{ next_zman[0] | default: 'No upcoming zman' | escape }}</div>
       </div>
-      <span class="title title--large" data-clamp="2">{{ next_zman[0] | default: 'No upcoming zman' | escape }}</span>
-    </div>
-    <div class="col--span-5 flex flex--col flex--left flex--center-y gap--xsmall pl--2 border--left">
-      <span class="label">{% if next_day %}TOMORROW{% else %}STILL AHEAD{% endif %}</span>
-      {% for zman in following_rows limit:5 %}
-      <div class="flex flex--row flex--between w--full gap--small">
-        <span class="label label--large" data-clamp="2">{{ zman.name | escape }}</span>
-        <span class="value value--small value--tnums no-shrink">{{ zman.time }}</span>
+      <div class="zm-ahead">
+        <div class="zm-kicker" style="margin-bottom:5px">{% if next_day %}Tomorrow{% else %}Still ahead{% endif %}</div>
+        {% for zman in following_rows limit:5 %}<div class="zm-line"><span>{{ zman.name | escape }}</span><strong>{{ zman.time }}</strong></div>
+        {% else %}<div class="zm-detail">Last zman in this period</div>{% endfor %}
+        {% if following_rows.size > 5 %}<div class="zm-detail">+ {{ following_rows.size | minus: 5 }} later</div>{% endif %}
+        {% if calendar_expired %}<div class="zm-detail">CBJ calendar needs updating</div>{% endif %}
       </div>
-      {% else %}<span class="label">Last zman in this period</span>{% endfor %}
-      {% if following_rows.size > 5 %}<span class="label label--small">+ {{ following_rows.size | minus: 5 }} later</span>{% endif %}
-      {% if calendar_expired %}<span class="label">CBJ calendar needs updating</span>{% endif %}
+    </div>
+    <div class="zm-week">
+      <div>
+        <div class="zm-kicker">This Shabbos</div>
+        <div class="zm-reading"><strong class="zm-parasha">{{ parasha_english | escape }}</strong><span dir="rtl" class="zm-label">{{ parasha_hebrew | escape }}</span></div>
+        <div class="zm-detail"><strong>Candle lighting {{ shabbos_candles | default: '—' }}</strong>{% if special_shabbos != blank %} · {{ special_shabbos | escape }}{% endif %}</div>
+        {% if today_notes != blank %}<div class="zm-detail">Today · {{ today_notes | escape }}</div>{% endif %}
+        {% if holiday and holiday.detail != 'Today' %}<div class="zm-detail">{{ holiday.name | escape }} · {{ holiday.detail | escape }}</div>{% endif %}
+      </div>
+      {% if chanukah_candles > 0 %}
+      <div class="zm-count">
+        <div class="zm-flames" aria-hidden="true">{% for n in (1..chanukah_candles) %}<svg width="12" height="31" viewBox="0 0 12 31"><path d="M6 0C6 4 2 6 2 9a4 4 0 0 0 8 0C10 6 7 3 6 0Z" fill="black"/><path d="M3 15h6v15H3z" fill="none" stroke="black" stroke-width="2"/></svg>{% endfor %}</div>
+        <strong class="zm-label">{{ chanukah_candles }} {% if chanukah_candles == 1 %}candle{% else %}candles{% endif %}</strong>
+      </div>
+      {% endif %}
+    </div>
+    <div class="zm-bottom">
+      <div class="zm-tile">
+        {% if weather and weather.unavailable != true %}
+        <div class="zm-metric">{{ weather.icon }}<strong class="zm-big">{{ weather.temperature }}°F</strong></div>
+        <div class="zm-detail">{{ weather.conditions | escape }}</div>
+        <div class="zm-detail">H {{ weather.high | default: '—' }}° · L {{ weather.low | default: '—' }}° · Precip {{ weather.precipitation | default: '—' }}%</div>
+        {% else %}<div class="zm-detail">{{ weather.detail | default: 'Weather unavailable' }}</div>{% endif %}
+      </div>
+      <div class="zm-tile">
+        {% if air_quality %}<div><strong class="zm-big">{{ air_quality.value }}</strong> AQI</div><div class="zm-detail">{{ air_quality.status | escape }}</div>
+        {% else %}<div class="zm-detail">AQI unavailable</div>{% endif %}
+      </div>
+      <div class="zm-tile zm-metric">
+        {% if mamish %}{{ mamish.gauge }}<div><div class="zm-label">{{ mamish.label | escape }}</div><div class="zm-detail">Feels {{ mamish.feels_like }}°</div></div>
+        {% else %}<div class="zm-detail">Clothing rating unavailable</div>{% endif %}
+      </div>
+      <div class="zm-tile zm-metric zm-moon">
+        {% if lunar %}{{ lunar.icon }}<strong class="zm-label">{{ lunar.name | escape }}</strong>
+        {% else %}<div class="zm-detail">Moon phase unavailable</div>{% endif %}
+      </div>
     </div>
   </div>
-  <div class="grid grid--cols-12 w--full border--h py--1">
-    <div class="col--span-8 flex flex--row flex--between gap--small pr--3">
-      <span class="title title--large">{{ parasha_english | escape }}</span>
-      <span class="title title--large" dir="rtl">{{ parasha_hebrew | escape }}</span>
-    </div>
-    <div class="col--span-4 flex flex--col flex--right gap--xsmall">
-      {% if special_shabbos != blank %}<span class="label label--small">{{ special_shabbos | escape }}</span>{% endif %}
-      {% if holiday %}<span class="title">{{ holiday.name | escape }}</span><span class="label">{{ holiday.detail | escape }}</span>{% endif %}
-    </div>
-  </div>
-  <div class="divider w--full"></div>
-  <div class="grid grid--cols-12 w--full" style="--value-large-font-size:48px;--value-large-line-height:54px">
-    <div class="col--span-5 flex flex--col flex--left gap--xsmall pr--2">
-      {% if weather and weather.unavailable != true %}
-      <div class="flex flex--row gap--small">{{ weather.icon }}<span class="value value--large" data-fit-value="true">{{ weather.temperature }}°F</span><span class="label label--large" data-clamp="2">{{ weather.conditions | escape }}</span></div>
-      <span class="label">H {{ weather.high | default: '—' }}° · L {{ weather.low | default: '—' }}° · Precip {{ weather.precipitation | default: '—' }}%</span>
-      {% else %}<span class="label">{{ weather.detail | default: 'Weather unavailable' }}</span>{% endif %}
-    </div>
-    <div class="col--span-3 flex flex--col flex--left gap--xsmall pl--3 border--left">
-      {% if air_quality %}<div class="flex flex--row flex--bottom gap--small"><span class="value value--large" data-fit-value="true">{{ air_quality.value }}</span><span class="label label--large pb--1">AQI</span></div><span class="label label--large">{{ air_quality.status | escape }}</span>
-      {% else %}<span class="label">AQI unavailable</span>{% endif %}
-    </div>
-    <div class="col--span-4 flex flex--col flex--left gap--xsmall pl--3 border--left">
-      {% if mamish %}
-      <div class="flex flex--row gap--small">{{ mamish.gauge }}<div class="flex flex--col flex--left" style="gap:0"><span class="label label--small">WEATHER MAMISH</span><div class="flex flex--row flex--bottom gap--xsmall"><span class="value" style="font-size:40px;line-height:40px">{{ mamish.score }}</span><span class="label pb--1">/100</span></div></div></div>
-      <span class="label">{{ mamish.label | escape }} · {{ mamish.feels_like }}° feels</span>
-      {% elsif lunar %}<div class="flex flex--row gap--small">{{ lunar.icon }}<div class="flex flex--col flex--left gap--xsmall"><span class="title">{{ lunar.name | escape }}</span><span class="label">{{ lunar.illumination }}% illuminated</span></div></div>
-      {% else %}<span class="label">Moon data unavailable</span>{% endif %}
-    </div>
-  </div>
-  {% endif %}
 </div>
+{% endif %}
 <div class="title_bar px--4"><span class="title">Zmanim · Milwaukee</span><span class="instance">Updated {{ current_time }} · Hebcal / CBJ · Tempest</span></div>

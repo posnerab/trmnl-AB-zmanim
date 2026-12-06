@@ -9,13 +9,13 @@ from Projects; keep `src/transform.js` and the parent
 `scripts/zmanim_transform.js` identical. Do not hand-edit the generated block.
 
 Full, horizontal half, vertical half and quadrant layouts use TRMNL framework
-classes with inline SVG icons. The full screen emphasizes the next zman, with
-remaining times on the right, bilingual date/parasha, holiday countdown, and a
-bottom row for weather, AQI and lunar phase. It uses the Classic typeface on the
-device's full-screen playlist item. The full layout adds a 16px horizontal inset
-inside TRMNL's bleed margin, enlarges dates and upcoming zmanim, and omits the
-redundant weather/AQI/lunar headings. Bottom-row metric values use a 48px size
-and 54px line height so the larger details remain clear above the footer.
+classes with inline SVG icons. The full screen pairs the next zman and remaining times with a permanent
+**This Shabbos** section. It shows the English and Hebrew reading, Friday candle
+lighting, and applicable Mevarchim, Rosh Chodesh and holiday notes. During
+Chanukah a separate unheaded group shows one lit candle per day, changing at
+Milwaukee sunset and disappearing after the eighth day. The bottom row holds
+Tempest weather, AQI, clothing rating and moon phase. The active device uses
+the Classic typeface.
 Compact layouts retain their zmanim focus.
 Hebrew dates and upcoming Shabbos metadata roll at Milwaukee sunset. Hebrew
 dates include the short year (`תשפ״ז`, without `ה׳`), and Hebrew parasha names
@@ -58,9 +58,9 @@ shape, preserving the tester and other consumers.
 The active display uses Redirect plugin `541366`, playlist item `908391`, on
 device `27064`. Original item `887709` is hidden and retained for rollback.
 The Pi boundary renderer uses this full layout and the Classic font; it supplies
-an optional `mamish` object only at :00–:15 and :30–:45 each hour. That object
-replaces only the lunar tile with the Weather Mamish gauge, dressing score and
-feels-like temperature. Without it (including the cloud plugin) lunar remains.
+an optional `mamish` object from current Weather Mamish observations. The score
+sits inside its ring beside the clothing label. The moon has a separate tile.
+The hosted merge has no Mamish observation and shows the unavailable state.
 See the parent `boundary-service/README.md` for scoring, freshness and deployment.
 The former mashups are hidden. Keep source item `906606` and the native/AQI
 source entries hidden in the playlist: they supply data without rotating onto
